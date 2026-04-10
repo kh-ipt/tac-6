@@ -402,7 +402,7 @@ def find_existing_branch_for_issue(
     """Find an existing branch for the given issue number.
     Returns branch name if found, None otherwise."""
     # List all branches
-    result = subprocess.run(["git", "branch", "-a"], capture_output=True, text=True)
+    result = subprocess.run(["git", "branch", "-a"], capture_output=True, text=True, encoding='utf-8')
 
     if result.returncode != 0:
         return None
@@ -479,7 +479,7 @@ def create_or_find_branch(
         current = get_current_branch()
         if current != branch_name:
             result = subprocess.run(
-                ["git", "checkout", branch_name], capture_output=True, text=True
+                ["git", "checkout", branch_name], capture_output=True, text=True, encoding='utf-8'
             )
             if result.returncode != 0:
                 # Branch might not exist locally, try to create from remote
@@ -499,7 +499,7 @@ def create_or_find_branch(
         logger.info(f"Found existing branch: {existing_branch}")
         # Checkout the branch
         result = subprocess.run(
-            ["git", "checkout", existing_branch], capture_output=True, text=True
+            ["git", "checkout", existing_branch], capture_output=True, text=True, encoding='utf-8'
         )
         if result.returncode != 0:
             return "", f"Failed to checkout branch: {result.stderr}"
@@ -545,7 +545,7 @@ def find_spec_file(state: ADWState, logger: logging.Logger) -> Optional[str]:
     # Otherwise, try to find it from git diff
     logger.info("Looking for spec file in git diff")
     result = subprocess.run(
-        ["git", "diff", "origin/main", "--name-only"], capture_output=True, text=True
+        ["git", "diff", "origin/main", "--name-only"], capture_output=True, text=True, encoding='utf-8'
     )
 
     if result.returncode == 0:
@@ -635,7 +635,7 @@ def create_and_implement_patch(
         )
 
     # Extract the patch plan file path from the response
-    patch_file_path = response.output.strip()
+    patch_file_path = response.output.strip().strip('`')
 
     # Validate that it looks like a file path
     if not patch_file_path.startswith("specs/patch/") or not patch_file_path.endswith(

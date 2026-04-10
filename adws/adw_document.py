@@ -172,7 +172,7 @@ def generate_documentation(
         
         if response.success:
             # Extract documentation path from response
-            documentation_path = response.output.strip()
+            documentation_path = response.output.strip().strip('`')
             logger.info(f"Documentation generated successfully: {documentation_path}")
             
             # Documentation generated successfully - commit will happen in main()
