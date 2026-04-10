@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python adws/adw_plan_build_review.py 1)",
+      "Bash(python -c ':*)"
+    ]
+  }
+}

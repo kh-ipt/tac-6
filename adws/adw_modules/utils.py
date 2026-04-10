@@ -1,5 +1,6 @@
 """Utility functions for ADW system."""
 
+import io
 import json
 import logging
 import os
@@ -43,10 +44,16 @@ def setup_logger(adw_id: str, trigger_type: str = "adw_plan_build") -> logging.L
     # Clear any existing handlers to avoid duplicates
     logger.handlers.clear()
     
-    # File handler - captures everything
-    file_handler = logging.FileHandler(log_file, mode='a')
+    # File handler - captures everything (UTF-8 for emoji/unicode support)
+    file_handler = logging.FileHandler(log_file, mode='a', encoding='utf-8')
     file_handler.setLevel(logging.DEBUG)
-    
+
+    # Reconfigure stdout to UTF-8 so emoji/unicode log messages work on Windows
+    try:
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    except (AttributeError, io.UnsupportedOperation):
+        pass
+
     # Console handler - INFO and above
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(logging.INFO)
@@ -196,11 +203,26 @@ def get_safe_subprocess_env() -> Dict[str, str]:
         "TERM": os.getenv("TERM"),
         "LANG": os.getenv("LANG"),
         "LC_ALL": os.getenv("LC_ALL"),
-        
+
+        # Windows-specific variables required by Node.js-based tools (e.g. Claude Code)
+        "USERPROFILE": os.getenv("USERPROFILE"),
+        "USERNAME": os.getenv("USERNAME"),
+        "APPDATA": os.getenv("APPDATA"),
+        "LOCALAPPDATA": os.getenv("LOCALAPPDATA"),
+        "TEMP": os.getenv("TEMP"),
+        "TMP": os.getenv("TMP"),
+        "SystemRoot": os.getenv("SystemRoot"),
+        "SystemDrive": os.getenv("SystemDrive"),
+        "WINDIR": os.getenv("WINDIR"),
+        "COMPUTERNAME": os.getenv("COMPUTERNAME"),
+        "OS": os.getenv("OS"),
+        "PROCESSOR_ARCHITECTURE": os.getenv("PROCESSOR_ARCHITECTURE"),
+        "COMSPEC": os.getenv("COMSPEC"),
+
         # Python-specific variables that subprocesses might need
         "PYTHONPATH": os.getenv("PYTHONPATH"),
         "PYTHONUNBUFFERED": "1",  # Useful for subprocess output
-        
+
         # Working directory tracking
         "PWD": os.getcwd(),
     }
